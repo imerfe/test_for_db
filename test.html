@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Modelling & SQL Testi</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2eb;
+  --bg2: #ece9e1;
+  --ink: #1a1a18;
+  --ink2: #555550;
+  --ink3: #999990;
+  --accent: #c8410a;
+  --accent2: #1a6b3a;
+  --accent3: #1a3d6b;
+  --border: #d0cdc5;
+  --correct: #1a6b3a;
+  --wrong: #c8410a;
+  --card: #ffffff;
+  --shadow: 0 2px 0 #d0cdc5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.03) 27px, rgba(0,0,0,0.03) 28px),
+    repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(0,0,0,0.02) 27px, rgba(0,0,0,0.02) 28px);
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== INTRO ===== */
+#intro {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  gap: 0;
+}
+.intro-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 3rem 3rem 2.5rem;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 6px 6px 0 var(--ink);
+  position: relative;
+}
+.stamp {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  padding: 4px 10px;
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  transform: rotate(-1deg);
+}
+.intro-card h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: .75rem;
+  letter-spacing: -0.5px;
+}
+.intro-card h1 em {
+  font-style: normal;
+  color: var(--accent);
+  border-bottom: 3px solid var(--accent);
+}
+.intro-desc {
+  font-size: .9rem;
+  color: var(--ink2);
+  line-height: 1.65;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--border);
+}
+.meta-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.meta-item .num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.meta-item .lbl {
+  font-size: .72rem;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.divider { width: 1px; background: var(--border); }
+.form-fields { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.25rem; }
+.field-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin-bottom: 4px;
+  display: block;
+}
+input[type=text], input[type=email] {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--bg);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: .95rem;
+  color: var(--ink);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+input:focus { border-color: var(--ink); }
+input::placeholder { color: var(--ink3); }
+.btn-main {
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 13px;
+  cursor: pointer;
+  transition: all .15s;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.btn-main:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--accent); }
+.btn-main:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--accent); }
+.topics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--border);
+}
+.topic-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+}
+.t1 { color: var(--accent); }
+.t2 { color: var(--accent2); }
+.t3 { color: var(--accent3); }
+.t4 { color: #8b5e00; }
+.t5 { color: #6b1a6b; }
+
+/* ===== QUIZ ===== */
+#quiz { min-height: 100vh; }
+.quiz-topbar {
+  background: var(--ink);
+  color: #fff;
+  padding: .75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.quiz-topbar .left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.q-num-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.cat-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,.4);
+  color: rgba(255,255,255,.85);
+}
+.timer-box {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .85rem;
+  font-weight: 700;
+  background: rgba(255,255,255,.1);
+  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,.2);
+}
+.timer-box.urgent { background: var(--accent); border-color: var(--accent); }
+.progress-track {
+  height: 4px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%;
+  background: var(--ink);
+  transition: width .4s ease;
+}
+.quiz-body {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+.q-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  padding: 2rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  margin-bottom: 1.25rem;
+}
+.q-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+.code-block {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .8rem;
+  background: var(--bg2);
+  border-left: 4px solid var(--accent);
+  padding: .875rem 1rem;
+  margin-bottom: 1.5rem;
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.65;
+  color: var(--ink2);
+  display: none;
+}
+.options { display: flex; flex-direction: column; gap: .6rem; }
+.opt-btn {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  padding: 12px 16px;
+  text-align: left;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: .92rem;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: all .12s;
+  line-height: 1.4;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--bg2);
+  transform: translateX(3px);
+}
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { border-color: var(--correct); background: #e8f5ee; color: var(--correct); }
+.opt-btn.wrong { border-color: var(--wrong); background: #fdf0ec; color: var(--wrong); }
+.opt-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  font-weight: 700;
+  min-width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: var(--card);
+  transition: all .12s;
+}
+.opt-btn.correct .opt-lbl { border-color: var(--correct); background: var(--correct); color: #fff; }
+.opt-btn.wrong .opt-lbl { border-color: var(--wrong); background: var(--wrong); color: #fff; }
+.exp-box {
+  background: var(--bg2);
+  border: 1px dashed var(--border);
+  border-left: 4px solid var(--accent2);
+  padding: .875rem 1rem;
+  margin-top: 1rem;
+  font-size: .85rem;
+  color: var(--ink2);
+  line-height: 1.65;
+  display: none;
+}
+.exp-box.show { display: block; }
+.exp-box strong { color: var(--accent2); font-weight: 600; }
+.btn-next {
+  margin-top: 1.25rem;
+  background: transparent;
+  border: 2px solid var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 24px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all .12s;
+  display: none;
+  box-shadow: 3px 3px 0 var(--border);
+}
+.btn-next.show { display: inline-block; }
+.btn-next:hover { background: var(--ink); color: #fff; box-shadow: none; transform: translate(2px,2px); }
+
+/* ===== RESULT ===== */
+#result {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+.result-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 3rem;
+  max-width: 600px;
+  width: 100%;
+}
+.result-stamp {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  border: 2px solid var(--accent2);
+  padding: 4px 10px;
+  display: inline-block;
+  margin-bottom: 1.5rem;
+}
+.result-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: .25rem;
+}
+.result-sub {
+  font-size: .85rem;
+  color: var(--ink3);
+  font-family: 'IBM Plex Mono', monospace;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--border);
+}
+.big-score {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: .25rem;
+}
+.big-score span { color: var(--ink3); font-size: 2rem; }
+.grade-line {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--border);
+}
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+.stat-cell {
+  background: var(--bg);
+  padding: 1rem;
+  text-align: center;
+}
+.stat-cell .n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.stat-cell .l {
+  font-size: .7rem;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.stat-cell.g .n { color: var(--correct); }
+.stat-cell.r .n { color: var(--wrong); }
+.stat-cell.b .n { color: var(--accent3); }
+
+.topic-section { margin-bottom: 2rem; }
+.topic-section h3 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: .875rem;
+}
+.t-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: .5rem;
+}
+.t-name { font-size: .8rem; color: var(--ink2); width: 120px; flex-shrink: 0; }
+.t-track { flex: 1; height: 8px; background: var(--bg2); border: 1px solid var(--border); }
+.t-fill { height: 100%; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+.t-sc { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--ink3); width: 32px; text-align: right; flex-shrink: 0; }
+
+.email-note {
+  font-size: .82rem;
+  padding: .875rem 1rem;
+  border: 1px dashed var(--border);
+  color: var(--ink2);
+  margin-bottom: 1.25rem;
+  display: none;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.email-note.show { display: block; }
+.email-note.ok { border-color: var(--correct); color: var(--correct); }
+.email-note.err { border-color: var(--wrong); color: var(--wrong); }
+
+.btn-retry {
+  background: transparent;
+  border: 2px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--ink2);
+  transition: all .12s;
+}
+.btn-retry:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ===== ADMIN ===== */
+#admin-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  cursor: pointer;
+  opacity: .4;
+  transition: opacity .2s;
+  z-index: 100;
+}
+#admin-btn:hover { opacity: 1; }
+
+#admin-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+#admin-modal.open { display: flex; }
+.admin-box {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 2.5rem;
+  width: 95%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.admin-box h2 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.admin-box h2 button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--ink2);
+}
+.login-form { display: flex; flex-direction: column; gap: .75rem; max-width: 300px; }
+.login-form input {
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: .95rem;
+  color: var(--ink);
+  padding: 10px 14px;
+  outline: none;
+  width: 100%;
+}
+.login-form input:focus { border-color: var(--ink); }
+.btn-login {
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px;
+  cursor: pointer;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+.admin-table th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-align: left;
+  padding: .5rem .75rem;
+  border-bottom: 2px solid var(--ink);
+  background: var(--bg2);
+}
+.admin-table td {
+  padding: .625rem .75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+.admin-table tr:hover td { background: var(--bg2); }
+.admin-table .score-cell {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  color: var(--ink);
+}
+.grade-A { color: var(--correct) !important; }
+.grade-B { color: var(--accent3) !important; }
+.grade-C { color: #8b5e00 !important; }
+.grade-D { color: var(--wrong) !important; }
+.no-data {
+  text-align: center;
+  padding: 2rem;
+  color: var(--ink3);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .82rem;
+}
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.a-stat {
+  background: var(--bg);
+  padding: .875rem 1rem;
+  text-align: center;
+}
+.a-stat .n { font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; font-weight: 700; }
+.a-stat .l { font-size: .65rem; color: var(--ink3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.btn-clear {
+  background: transparent;
+  border: 1px solid var(--wrong);
+  color: var(--wrong);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+@media(max-width:600px) {
+  .intro-card, .result-card { padding: 1.75rem 1.25rem; }
+  .quiz-body { padding: 1.5rem 1rem; }
+  .q-card { padding: 1.5rem 1.25rem; }
+  .big-score { font-size: 3rem; }
+  .admin-stats { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO ===== -->
+<div id="intro" class="screen active">
+  <div class="intro-card">
+    <div class="stamp">Bilim Testi — 2025</div>
+    <h1>DB Modelling<br>& <em>SQL</em> Testi</h1>
+    <p class="intro-desc">
+      Normalizatsiya, Logical/Physical level, PK/FK, Ma'lumot turlari va Constraints bo'yicha 24 ta savol. Har bir savolda 35 soniya vaqt beriladi.
+    </p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="num">24</div><div class="lbl">Savol</div></div>
+      <div class="divider"></div>
+      <div class="meta-item"><div class="num">35s</div><div class="lbl">Vaqt</div></div>
+      <div class="divider"></div>
+      <div class="meta-item"><div class="num">5</div><div class="lbl">Mavzu</div></div>
+    </div>
+    <div class="form-fields">
+      <div>
+        <label class="field-label">Ism Familiya</label>
+        <input type="text" id="inp-name" placeholder="Masalan: Sardor Toshmatov" />
+      </div>
+      <div>
+        <label class="field-label">Email</label>
+        <input type="email" id="inp-email" placeholder="email@gmail.com" />
+      </div>
+    </div>
+    <button class="btn-main" onclick="startQuiz()">TESTNI BOSHLASH →</button>
+    <div class="topics-row">
+      <span class="topic-tag t1">Normalizatsiya</span>
+      <span class="topic-tag t2">Logical/Physical</span>
+      <span class="topic-tag t3">DB Modelling</span>
+      <span class="topic-tag t4">Ma'lumot turlari</span>
+      <span class="topic-tag t5">Constraints</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="left">
+      <span class="q-num-tag">SAVOL <span id="q-num">01</span>/24</span>
+      <span class="cat-tag" id="cat-tag">—</span>
+    </div>
+    <div class="timer-box" id="timer-box">35s</div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress" style="width:0%"></div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="code-block" id="q-code"></div>
+      <div class="options" id="options"></div>
+      <div class="exp-box" id="exp-box"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">KEYINGI SAVOL →</button>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div id="result" class="screen">
+  <div class="result-card">
+    <div class="result-stamp">✓ Test Yakunlandi</div>
+    <div class="result-name" id="r-name"></div>
+    <div class="result-sub" id="r-email"></div>
+    <div class="big-score" id="r-score">0<span>/100</span></div>
+    <div class="grade-line" id="r-grade"></div>
+    <div class="stats-row">
+      <div class="stat-cell g"><div class="n" id="r-ok">0</div><div class="l">To'g'ri</div></div>
+      <div class="stat-cell r"><div class="n" id="r-bad">0</div><div class="l">Noto'g'ri</div></div>
+      <div class="stat-cell b"><div class="n" id="r-of">0</div><div class="l">24 dan</div></div>
+    </div>
+    <div class="topic-section">
+      <h3>Mavzular bo'yicha</h3>
+      <div id="t-rows"></div>
+    </div>
+    <div class="email-note" id="email-note"></div>
+    <button class="btn-retry" onclick="retry()">↩ QAYTA URINISH</button>
+  </div>
+</div>
+
+<!-- ===== ADMIN BTN ===== -->
+<button id="admin-btn" onclick="openAdmin()">ADMIN</button>
+
+<!-- ===== ADMIN MODAL ===== -->
+<div id="admin-modal">
+  <div class="admin-box">
+    <h2>
+      <span>ADMIN PANEL</span>
+      <button onclick="closeAdmin()">✕</button>
+    </h2>
+    <div id="admin-login">
+      <p style="font-size:.85rem;color:var(--ink2);margin-bottom:1rem;">Parol kiriting:</p>
+      <div class="login-form">
+        <input type="password" id="admin-pass" placeholder="Parol..." onkeydown="if(event.key==='Enter')adminLogin()" />
+        <button class="btn-login" onclick="adminLogin()">KIRISH</button>
+      </div>
+      <p id="login-err" style="font-size:.8rem;color:var(--wrong);margin-top:.5rem;display:none;">Parol noto'g'ri!</p>
+    </div>
+    <div id="admin-content" style="display:none">
+      <div class="admin-stats">
+        <div class="a-stat"><div class="n" id="a-total">0</div><div class="l">Jami</div></div>
+        <div class="a-stat"><div class="n" id="a-avg">0</div><div class="l">O'rtacha ball</div></div>
+        <div class="a-stat"><div class="n" id="a-max">0</div><div class="l">Eng yuqori</div></div>
+        <div class="a-stat"><div class="n" id="a-pass">0</div><div class="l">O'tdi (≥60)</div></div>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ism Familiya</th>
+            <th>Email</th>
+            <th>Ball (100)</th>
+            <th>To'g'ri/24</th>
+            <th>Daraja</th>
+            <th>Sana</th>
+          </tr>
+        </thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+      <div id="no-data" class="no-data">Hali hech kim test topshirmagan</div>
+      <button class="btn-clear" onclick="clearData()">🗑 BARCHA MA'LUMOTLARNI O'CHIRISH</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SOZLAMALAR — o'zgartiring
+// ============================================================
+const ADMIN_PASSWORD = 'admin123';       // ← admin parolini o'zgartiring
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';
+const ADMIN_EMAIL = 'imerfe222@gmail.com';
+
+// ============================================================
+// SAVOLLAR — 24 ta, to'g'ri javoblar A/B/C/D ga aralash
+// ============================================================
+const Qs = [
+  // ── NORMALIZATSIYA (4 ta) ──
+  { cat:'norm', cl:'Normalizatsiya',
+    q:'Normalizatsiya nima uchun kerak?',
+    o:['Ma\'lumotlar takrorlanishini kamaytirish va ma\'lumot yaxlitligini ta\'minlash uchun','Jadval tezligini oshirish uchun JOIN larni ko\'paytirish bilan','Barcha ustunlarni bitta jadvalga jamlash uchun','Ma\'lumot bazasini o\'chirish uchun'],
+    a:0, exp:'Normalizatsiya — ma\'lumotlar takrorlanishini (redundancy) kamaytiradi, ma\'lumot anomaliyalarini oldini oladi va ma\'lumot yaxlitligini ta\'minlaydi.' },
+
+  { cat:'norm', cl:'Normalizatsiya',
+    q:'1NF (Birinchi Normal Forma) nimani talab qiladi?',
+    o:['Har bir ustun atomic (bo\'linmas) qiymat saqlashi va takrorlangan guruhlar bo\'lmasligi kerak','Barcha ustunlar PK ga to\'liq bog\'liq bo\'lishi kerak','Transitiv bog\'liqliklar bo\'lmasligi kerak','Kamida 3 ta ustun bo\'lishi kerak'],
+    a:0, exp:'1NF: (1) Har bir ustun atomic qiymat saqlaydi — bir kataкda bir qiymat. (2) Takrorlangan ustun guruhlari bo\'lmaydi. (3) Har bir qator noyob.' },
+
+  { cat:'norm', cl:'Normalizatsiya',
+    q:'2NF nimani talab qiladi?',
+    o:['Faqat bitta jadval bo\'lishi kerak','1NF + har bir non-key atribut butun PK ga to\'liq funksional bog\'liq bo\'lishi kerak','Barcha ustunlar bir xil tipda bo\'lishi kerak','3 ta jadvaldan oshmasligi kerak'],
+    a:1, exp:'2NF: 1NF qondirilgan + Partial dependency yo\'q. Har bir non-key ustun butun PK ga (composite PK bo\'lsa ham) bog\'liq bo\'lishi shart.' },
+
+  { cat:'norm', cl:'Normalizatsiya',
+    q:'3NF nimani talab qiladi?',
+    o:['Faqat 2 ta jadval bo\'lishi mumkin','Barcha ustunlar NULL qabul qilmasligi kerak','2NF + non-key ustunlar boshqa non-key ustunlarga bog\'liq bo\'lmasligi (transitiv bog\'liqlik yo\'q) kerak','Barcha ustunlar INT tipida bo\'lishi kerak'],
+    a:2, exp:'3NF: 2NF qondirilgan + Transitiv bog\'liqlik yo\'q. Agar A→B→C bo\'lsa (B va C non-key), bu 3NF ni buzadi. B ni alohida jadvalga chiqarish kerak.' },
+
+  // ── LOGICAL / PHYSICAL LEVEL (4 ta) ──
+  { cat:'level', cl:'Level',
+    q:'Ma\'lumotlar bazasida Logical level nima?',
+    o:['Ma\'lumotlar fizik diskda qanday saqlanishini bildiradi','Ma\'lumotlar qanday tuzilganligini (jadvallar, ustunlar, bog\'liqliklar) abstraktiv tarzda ifodalaydi','Faqat DBA (administrator) ko\'radigan daraja','Indekslar va B-tree strukturalari'],
+    a:1, exp:'Logical level — ma\'lumotlar bazasining mantiqiy tuzilishi: jadvallar, ustunlar, bog\'liqliklar, cheklovlar. Fizik saqlashdan mustaqil, biznes ma\'nosi bor.' },
+
+  { cat:'level', cl:'Level',
+    q:'Physical level nima?',
+    o:['Ma\'lumotlar diskda qanday saqlanishini, indekslar va fayllar tuzilishini ifodalaydi','Foydalanuvchi ko\'radigan interfeys','Jadvallar orasidagi bog\'liqliklar','SQL so\'rovlar darajasi'],
+    a:0, exp:'Physical level — ma\'lumotlar diskda qanday saqlanishini ko\'rsatadi: fayl formatlari, B-tree indekslari, bloklar, saqlash joyi. Bu DBMSning ichki ishi.' },
+
+  { cat:'level', cl:'Level',
+    q:'Logical va Physical levelning asosiy farqi nima?',
+    o:['Farq yo\'q, bir xil narsa','Logical — tuzilish va munosabatlar (nima), Physical — saqlash mexanizmi (qanday)','Logical faqat VIEW lar, Physical faqat jadvallar','Logical tezroq, Physical sekinroq'],
+    a:1, exp:'Logical level — "nima bor": jadvallar, ustunlar, bog\'liqliklar. Physical level — "qanday saqlanadi": diskda fayl joylashuvi, indeks tuzilmalari. Bu abstraktsiya qatlamlaridir.' },
+
+  { cat:'level', cl:'Level',
+    q:'Schema nima?',
+    o:['Ma\'lumotlar bazasidagi barcha jadvallar, ustunlar va ularning munosabatlarini belgilaydigan tuzilma','Faqat bitta jadval ta\'rifi','SQL so\'rov natijalari','Backup fayli'],
+    a:0, exp:'Schema — ma\'lumotlar bazasining "rejasi" yoki "blueprinti": jadvallar, ustunlar, ma\'lumot turlari, cheklovlar va ular orasidagi bog\'liqliklarning to\'liq ta\'rifi.' },
+
+  // ── DB MODELLING (5 ta) ──
+  { cat:'db', cl:'DB Modelling',
+    q:'Primary Key (PK) nima?',
+    o:['Jadvalning eng uzun ustuni','Jadvaldagi har bir qatorni noyob tarzda aniqlaydigan ustun yoki ustunlar to\'plami','NULL qiymat saqlay oladigan maxsus ustun','Boshqa jadvalga ishora qiluvchi ustun'],
+    a:1, exp:'PK — jadvalning har bir qatorini noyob identifikatsiya qiladi. NULL bo\'lmaydi, takrorlanmaydi, jadvalda faqat bitta PK bo\'ladi.' },
+
+  { cat:'db', cl:'DB Modelling',
+    q:'Foreign Key (FK) nima?',
+    o:['Boshqa jadvaldagi Primary Key ga ishora qiladigan ustun','Jadvalning birinchi ustuni','Avtomatik oshuvchi raqam','Eng katta qiymatli ustun'],
+    a:0, exp:'FK — boshqa jadvaldagi PK ga ishora qilib, ikki jadval orasidagi bog\'liqlikni va referensial yaxlitlikni ta\'minlaydi.' },
+
+  { cat:'db', cl:'DB Modelling',
+    q:'Bir jadvalda nechta Primary Key bo\'lishi mumkin?',
+    o:['Istalgancha','Faqat 2 ta','Faqat bitta (lekin u bir yoki bir nechta ustundan iborat bo\'lishi mumkin)','PK bo\'lishi shart emas'],
+    a:2, exp:'Jadvalda faqat BITTA PK bo\'ladi. Lekin u composite (birgalikdagi) bo\'lishi mumkin — ya\'ni bir nechta ustun birgalikda PK ni tashkil etadi.' },
+
+  { cat:'db', cl:'DB Modelling',
+    q:'Entity nima?',
+    o:['SQL buyrug\'i turi','Ma\'lumotlar bazasida ifodalanishi kerak bo\'lgan real dunyo ob\'ekti yoki tushunchasi','Jadvallar orasidagi bog\'liqlik','Ustun qiymati'],
+    a:1, exp:'Entity — real dunyodagi ob\'ekt yoki tushuncha bo\'lib, ma\'lumotlar bazasida jadval sifatida ifodalanadi. Masalan: Student, Mahsulot, Buyurtma — bular entity.' },
+
+  { cat:'db', cl:'DB Modelling',
+    q:'Jadvallar orasidagi bog\'liqlik turlari qaysilar?',
+    o:['Faqat 1:1 bo\'lishi mumkin','1:1, 1:N (bir-ko\'p) va M:N (ko\'p-ko\'p)','Faqat M:N bo\'lishi mumkin','Bog\'liqlik turlari yo\'q, barchasi bir xil'],
+    a:1, exp:'3 ta asosiy bog\'liqlik turi: 1:1 (bir o\'quvchi — bir passport), 1:N (bir o\'qituvchi — ko\'p o\'quvchi), M:N (ko\'p o\'quvchi — ko\'p kurs).' },
+
+  // ── MA'LUMOT TURLARI (5 ta) ──
+  { cat:'type', cl:"Ma'lumot turlari",
+    q:'INT ma\'lumot turi nima uchun ishlatiladi?',
+    o:['Matn va harflarni saqlash uchun','Sana va vaqtni saqlash uchun','Rasm saqlash uchun','Butun sonlarni saqlash uchun (id, yosh, miqdor)'],
+    a:3, exp:'INT — integer ya\'ni butun son. id=1, yosh=25, miqdor=100 kabi kasr qismsiz sonlar uchun. Odatda -2 mlrd dan +2 mlrd gacha.' },
+
+  { cat:'type', cl:"Ma'lumot turlari",
+    q:'VARCHAR nima?',
+    o:['O\'zgaruvchan uzunlikdagi matn saqlash uchun tur','Faqat sonlarni saqlaydi','Faqat ingliz harflari uchun','Belgilangan uzunlikdagi matn, doim to\'liq joy egallaydi'],
+    a:0, exp:'VARCHAR(n) — maksimal n belgigacha o\'zgaruvchan matn. Agar 10 harf saqlansa, faqat 10 belgili joy oladi. Ism, email, telefon kabi maydonlar uchun.' },
+
+  { cat:'type', cl:"Ma'lumot turlari",
+    q:'NULL nima?',
+    o:['0 (nol) bilan bir xil','Qiymatning mavjud emasligi yoki noma\'lumligi','Bo\'sh satr (\'\') bilan bir xil','Eng kichik musbat son'],
+    a:1, exp:'NULL — "qiymat yo\'q" yoki "noma\'lum". NULL ≠ 0, NULL ≠ \'\'. NULL bilan har qanday hisob-kitob NULL beradi. IS NULL operatori bilan tekshiriladi.' },
+
+  { cat:'type', cl:"Ma'lumot turlari",
+    q:'DECIMAL qachon ishlatiladi?',
+    o:['Faqat butun sonlar uchun','Matn saqlash uchun','Aniq kasr sonlar (pul, narx, o\'lchov) uchun — float xatosisiz','Sana saqlash uchun'],
+    a:2, exp:'DECIMAL(p,s) — p ta jami raqam, s tasi kasr qism. Masalan DECIMAL(10,2): 12345678.99. Pul va moliyaviy hisob-kitoblar uchun float/double dan afzal.' },
+
+  { cat:'type', cl:"Ma'lumot turlari",
+    q:'TEXT va VARCHAR farqi nima?',
+    o:['TEXT uzunlik cheklovi yo\'q katta matnlar uchun, VARCHAR qisqa belgilangan uzunlikdagi matn uchun','Farq yo\'q, bir xil','TEXT faqat ingliz harflari, VARCHAR ko\'p tilli','VARCHAR katta, TEXT kichik matn uchun'],
+    a:0, exp:'VARCHAR — belgilangan maksimal uzunlik (ism, email). TEXT — uzunlik cheklanmagan, katta matnlar uchun (blog maqolasi, izoh). TEXT ustunlariga indeks qo\'yish cheklangan.' },
+
+  // ── CONSTRAINTS (6 ta) ──
+  { cat:'con', cl:'Constraints',
+    q:'NOT NULL constraint nimani kafolatlaydi?',
+    o:['Ustun faqat musbat son saqlaydi','Ustun hech qachon bo\'sh (NULL) qolmaydi — qiymat kiritish majburiy','Ustun noyob qiymatlar saqlaydi','Ustun avtomatik oshadi'],
+    a:1, exp:'NOT NULL — bu ustun uchun qiymat kiritish majburiy. INSERT paytida qiymat ko\'rsatilmasa, xatolik yuz beradi.' },
+
+  { cat:'con', cl:'Constraints',
+    q:'DEFAULT constraint nima qiladi?',
+    o:['Ustunni o\'chiradi','Ustunni noyob qiladi','Ustunni NULL qabul qilmaydi','Qiymat kiritilmasa ustun avtomatik belgilangan qiymat oladi'],
+    a:3, exp:'DEFAULT — INSERT da ustun uchun qiymat ko\'rsatilmasa, oldindan belgilangan standart qiymat yoziladi. Masalan: DEFAULT \'active\', DEFAULT 0, DEFAULT NOW().' },
+
+  { cat:'con', cl:'Constraints',
+    q:'CHECK constraint nima qiladi?',
+    o:['Ustun qiymatiga mantiqiy shart qo\'yadi — shart bajarilmasa xatolik','Boshqa jadval bilan bog\'laydi','Ustunni noyob qiladi','Avtomatik hisoblaydi'],
+    a:0, exp:'CHECK — ustun qiymatini ma\'lum shart asosida cheklaydi. Masalan: CHECK (yosh >= 0), CHECK (narx > 0). Shart bajarilmasa INSERT/UPDATE rad etiladi.' },
+
+  { cat:'con', cl:'Constraints',
+    q:'UNIQUE constraint nima qiladi?',
+    o:['Ustunni bo\'sh bo\'lmasligi majburiy qiladi','Ustun uchun standart qiymat belgilaydi','Ustundagi barcha qiymatlar noyob bo\'lishini ta\'minlaydi (bir xil qiymat ikki marta kiritilmaydi)','Ustunni boshqa jadvalga bog\'laydi'],
+    a:2, exp:'UNIQUE — bir ustunda (yoki ustunlar to\'plamida) bir xil qiymat takrorlanmasligi kafolati. PK dan farqi: UNIQUE NULL qabul qilishi mumkin va jadvalda bir nechta bo\'lishi mumkin.' },
+
+  { cat:'con', cl:'Constraints',
+    q:'PRIMARY KEY constraint nima?',
+    o:['Faqat INT ustunlarga qo\'llaniladi','Boshqa jadvalni ko\'rsatadi','NOT NULL + UNIQUE birikmasidan iborat — qatorni noyob identifikatsiya qiladi','Ustunni avtomatik oshiradi'],
+    a:2, exp:'PRIMARY KEY = NOT NULL + UNIQUE. Jadvalda faqat bitta PK bo\'ladi. U qatorni noyob identifikatsiya qiladi va indeks avtomatik yaratiladi.' },
+
+  { cat:'con', cl:'Constraints',
+    q:'FOREIGN KEY constraint nima qiladi?',
+    o:['Ustunni noyob qiladi','Ustunni NULL qabul qilmaydi','Ustunni avtomatik hisoblaydi','Ikkita jadval o\'rtasidagi referensial yaxlitlikni ta\'minlaydi — FK qiymati ota jadvaldagi PK da bo\'lishi shart'],
+    a:3, exp:'FOREIGN KEY — bola jadvalning FK ustunidagi qiymat ota jadvaldagi PK da mavjud bo\'lishini kafolatlaydi. Bu referensial yaxlitlik. ON DELETE CASCADE, SET NULL kabi variantlar bor.' },
+];
+
+// ============================================================
+// STATE + STORAGE
+// ============================================================
+let S = { name:'', email:'', cur:0, ans:[], startTime:0, timer:null, tLeft:35 };
+const STORE_KEY = 'quiz_results_v1';
+
+function saveResult(r){
+  let arr = getResults();
+  arr.push(r);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch(e){}
+}
+function getResults(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); } catch(e){ return []; }
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function startQuiz(){
+  const n = document.getElementById('inp-name').value.trim();
+  const e = document.getElementById('inp-email').value.trim();
+  if(!n){ alert('Iltimos, ism familiyangizni kiriting!'); return; }
+  if(!e || !/\S+@\S+\.\S+/.test(e)){ alert('Iltimos, to\'g\'ri email kiriting!'); return; }
+  S = { name:n, email:e, cur:0, ans:[], startTime:Date.now(), timer:null, tLeft:35 };
+  show('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q = Qs[S.cur];
+  document.getElementById('progress').style.width = ((S.cur/24)*100)+'%';
+  document.getElementById('q-num').textContent = String(S.cur+1).padStart(2,'0');
+  document.getElementById('cat-tag').textContent = q.cl;
+  document.getElementById('q-text').textContent = q.q;
+  const cd = document.getElementById('q-code');
+  if(q.code){ cd.textContent = q.code; cd.style.display='block'; }
+  else cd.style.display='none';
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const L = ['A','B','C','D'];
+  q.o.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.innerHTML = `<span class="opt-lbl">${L[i]}</span><span>${o}</span>`;
+    b.onclick = ()=> pick(i, b);
+    opts.appendChild(b);
+  });
+  document.getElementById('exp-box').className = 'exp-box';
+  document.getElementById('btn-next').className = 'btn-next';
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(S.timer);
+  S.tLeft = 35;
+  const el = document.getElementById('timer-box');
+  el.textContent = '35s';
+  el.className = 'timer-box';
+  S.timer = setInterval(()=>{
+    S.tLeft--;
+    el.textContent = S.tLeft+'s';
+    if(S.tLeft <= 8) el.className = 'timer-box urgent';
+    if(S.tLeft <= 0){ clearInterval(S.timer); timeOut(); }
+  }, 1000);
+}
+
+function timeOut(){
+  S.ans.push({ q:S.cur, chosen:-1, correct:Qs[S.cur].a });
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt-btn')[Qs[S.cur].a].classList.add('correct');
+  showExp();
+  document.getElementById('btn-next').className = 'btn-next show';
+}
+
+function pick(i, btn){
+  clearInterval(S.timer);
+  const q = Qs[S.cur];
+  S.ans.push({ q:S.cur, chosen:i, correct:q.a });
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  if(i === q.a) btn.classList.add('correct');
+  else { btn.classList.add('wrong'); document.querySelectorAll('.opt-btn')[q.a].classList.add('correct'); }
+  showExp();
+  document.getElementById('btn-next').className = 'btn-next show';
+}
+
+function showExp(){
+  const el = document.getElementById('exp-box');
+  el.innerHTML = '<strong>Izoh:</strong> ' + Qs[S.cur].exp;
+  el.className = 'exp-box show';
+}
+
+function nextQ(){
+  S.cur++;
+  if(S.cur >= 24) showResult();
+  else renderQ();
+}
+
+// ============================================================
+// RESULT
+// ============================================================
+function showResult(){
+  show('result');
+  const ok = S.ans.filter(a=>a.chosen===a.correct).length;
+  const bad = 24 - ok;
+  const score = Math.round((ok/24)*100);
+  const grade = score>=90?'A — Ajoyib':score>=75?'B — Yaxshi':score>=60?'C — Qoniqarli':'D — Takrorlash kerak';
+  const gradeC = score>=90?'grade-A':score>=75?'grade-B':score>=60?'grade-C':'grade-D';
+
+  document.getElementById('r-name').textContent = S.name;
+  document.getElementById('r-email').textContent = S.email;
+  document.getElementById('r-score').innerHTML = score+'<span>/100</span>';
+  document.getElementById('r-grade').innerHTML = `<span class="${gradeC}">${grade}</span>`;
+  document.getElementById('r-ok').textContent = ok;
+  document.getElementById('r-bad').textContent = bad;
+  document.getElementById('r-of').textContent = ok;
+
+  // Topic breakdown
+  const cats = [
+    {k:'norm', n:'Normalizatsiya', c:'#c8410a'},
+    {k:'level', n:'Logical/Physical', c:'#1a6b3a'},
+    {k:'db', n:'DB Modelling', c:'#1a3d6b'},
+    {k:'type', n:"Ma'lumot turlari", c:'#8b5e00'},
+    {k:'con', n:'Constraints', c:'#6b1a6b'},
+  ];
+  const tr = document.getElementById('t-rows');
+  tr.innerHTML = '';
+  cats.forEach(cat=>{
+    const qs = Qs.filter(q=>q.cat===cat.k);
+    const right = S.ans.filter(a=>Qs[a.q].cat===cat.k && a.chosen===a.correct).length;
+    const pct = qs.length ? Math.round((right/qs.length)*100) : 0;
+    tr.innerHTML += `<div class="t-row">
+      <div class="t-name">${cat.n}</div>
+      <div class="t-track"><div class="t-fill" style="width:0%;background:${cat.c}" data-w="${pct}"></div></div>
+      <div class="t-sc">${right}/${qs.length}</div>
+    </div>`;
+  });
+  setTimeout(()=>{ document.querySelectorAll('.t-fill').forEach(b=>b.style.width=b.dataset.w+'%'); }, 200);
+
+  // Save locally
+  const rec = {
+    name: S.name,
+    email: S.email,
+    score: score,
+    ok: ok,
+    grade: score>=90?'A':score>=75?'B':score>=60?'C':'D',
+    date: new Date().toLocaleString('uz-UZ')
+  };
+  saveResult(rec);
+
+  // EmailJS
+  sendEmail(score, ok, grade);
+}
+
+function sendEmail(score, ok, grade){
+  const el = document.getElementById('email-note');
+  if(EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID'){
+    el.textContent = '⚙️ EmailJS sozlanmagan — natijalar admin panelda ko\'rinadi.';
+    el.className = 'email-note show';
+    return;
+  }
+  el.textContent = '📧 Natijalar yuborilmoqda...';
+  el.className = 'email-note show';
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    to_email: ADMIN_EMAIL,
+    subject: `Test: ${S.name} — ${score}/100`,
+    student_name: S.name,
+    student_email: S.email,
+    score100: score,
+    correct: ok+'/24',
+    grade: grade,
+    date: new Date().toLocaleString('uz-UZ')
+  }).then(()=>{
+    el.textContent = '✅ Natija imerfe222@gmail.com ga yuborildi!';
+    el.className = 'email-note show ok';
+  }).catch(()=>{
+    el.textContent = '⚠️ Email yuborishda xato. Natija admin panelda saqlangan.';
+    el.className = 'email-note show err';
+  });
+}
+
+function retry(){
+  S.cur=0; S.ans=[]; S.startTime=Date.now();
+  show('quiz'); renderQ();
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+let adminOpen = false;
+
+function openAdmin(){ document.getElementById('admin-modal').className='open'; }
+function closeAdmin(){ document.getElementById('admin-modal').className=''; document.getElementById('admin-pass').value=''; }
+
+function adminLogin(){
+  const p = document.getElementById('admin-pass').value;
+  if(p === ADMIN_PASSWORD){
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-content').style.display='block';
+    loadAdminData();
+  } else {
+    document.getElementById('login-err').style.display='block';
+  }
+}
+
+function loadAdminData(){
+  const results = getResults();
+  const tbody = document.getElementById('admin-tbody');
+  const noData = document.getElementById('no-data');
+
+  if(results.length === 0){
+    tbody.innerHTML='';
+    noData.style.display='block';
+    document.getElementById('a-total').textContent='0';
+    document.getElementById('a-avg').textContent='0';
+    document.getElementById('a-max').textContent='0';
+    document.getElementById('a-pass').textContent='0';
+    return;
+  }
+  noData.style.display='none';
+  const scores = results.map(r=>r.score);
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  const max = Math.max(...scores);
+  const pass = results.filter(r=>r.score>=60).length;
+
+  document.getElementById('a-total').textContent = results.length;
+  document.getElementById('a-avg').textContent = avg;
+  document.getElementById('a-max').textContent = max;
+  document.getElementById('a-pass').textContent = pass;
+
+  tbody.innerHTML = results.slice().reverse().map((r,i)=>`
+    <tr>
+      <td>${results.length-i}</td>
+      <td><strong>${r.name}</strong></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:.78rem">${r.email}</td>
+      <td class="score-cell">${r.score}/100</td>
+      <td>${r.ok}/24</td>
+      <td class="${'grade-'+r.grade} score-cell">${r.grade}</td>
+      <td style="font-size:.75rem;color:var(--ink3)">${r.date}</td>
+    </tr>`).join('');
+}
+
+function clearData(){
+  if(confirm('Barcha natijalarni o\'chirasizmi?')){
+    localStorage.removeItem(STORE_KEY);
+    loadAdminData();
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('admin-modal').addEventListener('click', function(e){
+  if(e.target === this) closeAdmin();
+});
+</script>
+</body>
+</html>
